@@ -1,0 +1,30 @@
+{
+  "name": "@alive-ui/mcp-server",
+  "version": "0.1.0",
+  "description": "Core MCP server exposing render_ui with MCP Apps resourceUri, ASCII fallback, and localhost interactive server",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "alive-ui-mcp": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node ./dist/cli.js",
+    "demo": "node ./dist/demo.js"
+  },
+  "dependencies": {
+    "@alive-ui/renderer-web": "workspace:*",
+    "@alive-ui/spec": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.2"
+  }
+}

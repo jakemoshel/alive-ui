@@ -1,0 +1,115 @@
+{
+  "title": "Production Rollout & Canary Configuration",
+  "subtitle": "Configure rollout guardrails and confirm deployment",
+  "blocks": [
+    {
+      "type": "form",
+      "id": "form-canary-config",
+      "title": "Canary Rollout Settings",
+      "description": "Values return as structured JSON directly to the coding agent.",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Target Environment",
+          "kind": "select",
+          "required": true,
+          "defaultValue": "staging",
+          "options": [
+            {
+              "label": "Staging (us-east-1)",
+              "value": "staging"
+            },
+            {
+              "label": "Production Canary",
+              "value": "prod-canary"
+            },
+            {
+              "label": "Production Full",
+              "value": "prod-full"
+            }
+          ]
+        },
+        {
+          "name": "trafficPercent",
+          "label": "Canary Traffic %",
+          "kind": "slider",
+          "required": false,
+          "defaultValue": 20,
+          "description": "Percentage of live requests routed to the new revision.",
+          "min": 5,
+          "max": 100,
+          "step": 5
+        },
+        {
+          "name": "autoRollback",
+          "label": "Auto-rollback on >1% 5xx",
+          "kind": "toggle",
+          "required": false,
+          "defaultValue": true
+        },
+        {
+          "name": "notifyChannels",
+          "label": "Notification Targets",
+          "kind": "multiselect",
+          "required": false,
+          "defaultValue": [
+            "slack-deploys",
+            "pagerduty"
+          ],
+          "options": [
+            {
+              "label": "#deploys",
+              "value": "slack-deploys"
+            },
+            {
+              "label": "PagerDuty",
+              "value": "pagerduty"
+            },
+            {
+              "label": "GitHub Release",
+              "value": "github"
+            }
+          ]
+        },
+        {
+          "name": "releaseNote",
+          "label": "Release Note",
+          "kind": "text",
+          "required": false,
+          "placeholder": "Single-flight refresh token mutex + SameSite cookie hardening"
+        }
+      ],
+      "submitLabel": "Apply Rollout Config"
+    },
+    {
+      "type": "approval",
+      "id": "approval-prod-migrate",
+      "title": "Approve Database Migration #042",
+      "summary": "Adds CONCURRENTLY index on refresh_tokens(family_id, revoked_at) — zero-downtime lock.",
+      "details": [
+        "Table: public.refresh_tokens (~2.4M rows)",
+        "Estimated duration: ~18 seconds on primary-01",
+        "Rollback: DROP INDEX CONCURRENTLY idx_refresh_tokens_family;"
+      ],
+      "severity": "warning",
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Approve & Run Migration",
+          "variant": "primary"
+        },
+        {
+          "id": "dry_run",
+          "label": "Dry-Run EXPLAIN Only",
+          "variant": "secondary"
+        },
+        {
+          "id": "reject",
+          "label": "Reject",
+          "variant": "danger"
+        }
+      ]
+    }
+  ],
+  "interactive": true
+}

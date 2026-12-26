@@ -1,0 +1,22 @@
+{
+  "name": "alive-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source Intelligent UI spec, MCP server, web renderer, and native TUI plugins for coding agents",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "build": "pnpm --filter @alive-ui/spec build && pnpm --filter @alive-ui/renderer-web build && pnpm --filter @alive-ui/mcp-server build && pnpm --filter @alive-ui/plugin-opencode build && pnpm --filter @alive-ui/plugin-pi build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "pnpm -r typecheck",
+    "demo": "pnpm --filter @alive-ui/mcp-server demo",
+    "mcp": "pnpm --filter @alive-ui/mcp-server start"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@alive-ui/plugin-opencode",
+  "version": "0.1.0",
+  "description": "Native OpenCode TUI plugin (@opencode/plugin/tui) for alive-ui render_ui blocks",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@alive-ui/spec": "workspace:*"
+  }
+}

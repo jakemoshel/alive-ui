@@ -1,0 +1,175 @@
+{
+  "title": "Auth Token Refresh Refactor",
+  "subtitle": "Review proposed hunks and adjust the execution plan before applying",
+  "blocks": [
+    {
+      "type": "plan",
+      "id": "plan-auth-refresh",
+      "title": "Execution Plan",
+      "description": "Toggle, edit, or reorder steps before the agent runs them.",
+      "steps": [
+        {
+          "id": "step-1",
+          "title": "Add single-flight mutex around refreshAccessToken()",
+          "detail": "Prevents thundering-herd 401 storms when concurrent requests expire simultaneously.",
+          "status": "done",
+          "enabled": true
+        },
+        {
+          "id": "step-2",
+          "title": "Rotate refresh token cookie with HttpOnly + SameSite=Lax",
+          "detail": "Updates src/auth/session.ts and invalidates prior token family on reuse.",
+          "status": "in_progress",
+          "enabled": true
+        },
+        {
+          "id": "step-3",
+          "title": "Run auth integration tests against local Postgres",
+          "detail": "pnpm --filter @app/api test src/auth/refresh.test.ts",
+          "status": "pending",
+          "enabled": true
+        },
+        {
+          "id": "step-4",
+          "title": "Update OpenAPI spec & regenerate client SDK",
+          "detail": "Optional — skip if frontend types are unchanged.",
+          "status": "pending",
+          "enabled": false
+        }
+      ],
+      "editable": true
+    },
+    {
+      "type": "diff",
+      "id": "diff-session-ts",
+      "file": "src/auth/session.ts",
+      "language": "typescript",
+      "hunks": [
+        {
+          "id": "hunk-1",
+          "header": "@@ -42,9 +42,14 @@ export async function refreshAccessToken(ctx: SessionContext)",
+          "oldStart": 42,
+          "newStart": 42,
+          "lines": [
+            {
+              "kind": "context",
+              "content": "export async function refreshAccessToken(ctx: SessionContext) {",
+              "oldLine": 42,
+              "newLine": 42
+            },
+            {
+              "kind": "remove",
+              "content": "  const next = await issueTokenPair(ctx.userId);",
+              "oldLine": 43
+            },
+            {
+              "kind": "add",
+              "content": "  const inflight = refreshLocks.get(ctx.userId);",
+              "newLine": 43
+            },
+            {
+              "kind": "add",
+              "content": "  if (inflight) return inflight;",
+              "newLine": 44
+            },
+            {
+              "kind": "add",
+              "content": "  const promise = issueTokenPair(ctx.userId).finally(() => {",
+              "newLine": 45
+            },
+            {
+              "kind": "add",
+              "content": "    refreshLocks.delete(ctx.userId);",
+              "newLine": 46
+            },
+            {
+              "kind": "add",
+              "content": "  });",
+              "newLine": 47
+            },
+            {
+              "kind": "add",
+              "content": "  refreshLocks.set(ctx.userId, promise);",
+              "newLine": 48
+            },
+            {
+              "kind": "add",
+              "content": "  const next = await promise;",
+              "newLine": 49
+            },
+            {
+              "kind": "context",
+              "content": "  await storeRefreshFamily(ctx.familyId, next.refreshHash);",
+              "oldLine": 44,
+              "newLine": 50
+            },
+            {
+              "kind": "context",
+              "content": "  return next;",
+              "oldLine": 45,
+              "newLine": 51
+            },
+            {
+              "kind": "context",
+              "content": "}",
+              "oldLine": 46,
+              "newLine": 52
+            }
+          ]
+        },
+        {
+          "id": "hunk-2",
+          "header": "@@ -78,6 +84,8 @@ export function attachSessionCookie(res: Response, token: string)",
+          "oldStart": 78,
+          "newStart": 84,
+          "lines": [
+            {
+              "kind": "context",
+              "content": "export function attachSessionCookie(res: Response, token: string) {",
+              "oldLine": 78,
+              "newLine": 84
+            },
+            {
+              "kind": "remove",
+              "content": "  res.cookie('sid', token, { httpOnly: true });",
+              "oldLine": 79
+            },
+            {
+              "kind": "add",
+              "content": "  res.cookie('sid', token, {",
+              "newLine": 85
+            },
+            {
+              "kind": "add",
+              "content": "    httpOnly: true,",
+              "newLine": 86
+            },
+            {
+              "kind": "add",
+              "content": "    secure: process.env.NODE_ENV === 'production',",
+              "newLine": 87
+            },
+            {
+              "kind": "add",
+              "content": "    sameSite: 'lax',",
+              "newLine": 88
+            },
+            {
+              "kind": "add",
+              "content": "  });",
+              "newLine": 89
+            },
+            {
+              "kind": "context",
+              "content": "}",
+              "oldLine": 80,
+              "newLine": 90
+            }
+          ]
+        }
+      ],
+      "approvable": true
+    }
+  ],
+  "interactive": true
+}

@@ -1,0 +1,196 @@
+{
+  "title": "API Gateway Latency & Query Explorer",
+  "subtitle": "Last 15 minutes across us-east-1 production workers",
+  "blocks": [
+    {
+      "type": "chart",
+      "id": "chart-p95-latency",
+      "title": "P95 Request Latency (ms)",
+      "kind": "line",
+      "series": [
+        {
+          "name": "p95",
+          "color": "#38bdf8",
+          "points": [
+            {
+              "x": "14:05",
+              "y": 42
+            },
+            {
+              "x": "14:10",
+              "y": 46
+            },
+            {
+              "x": "14:15",
+              "y": 51
+            },
+            {
+              "x": "14:20",
+              "y": 184
+            },
+            {
+              "x": "14:25",
+              "y": 129
+            },
+            {
+              "x": "14:30",
+              "y": 64
+            },
+            {
+              "x": "14:35",
+              "y": 45
+            }
+          ]
+        },
+        {
+          "name": "p50",
+          "color": "#34d399",
+          "points": [
+            {
+              "x": "14:05",
+              "y": 16
+            },
+            {
+              "x": "14:10",
+              "y": 18
+            },
+            {
+              "x": "14:15",
+              "y": 19
+            },
+            {
+              "x": "14:20",
+              "y": 44
+            },
+            {
+              "x": "14:25",
+              "y": 31
+            },
+            {
+              "x": "14:30",
+              "y": 20
+            },
+            {
+              "x": "14:35",
+              "y": 17
+            }
+          ]
+        }
+      ],
+      "unit": "ms",
+      "summary": "Spike at 14:20 correlated with connection pool saturation on replica-02"
+    },
+    {
+      "type": "chart",
+      "id": "chart-token-throughput",
+      "title": "Agent Tool Calls / Min",
+      "kind": "bar",
+      "series": [
+        {
+          "name": "render_ui",
+          "color": "#a78bfa",
+          "points": [
+            {
+              "x": "OpenCode",
+              "y": 142
+            },
+            {
+              "x": "Pi.dev",
+              "y": 98
+            },
+            {
+              "x": "Claude",
+              "y": 215
+            },
+            {
+              "x": "VS Code",
+              "y": 164
+            },
+            {
+              "x": "Codex",
+              "y": 87
+            }
+          ]
+        }
+      ],
+      "unit": "calls"
+    },
+    {
+      "type": "table",
+      "id": "table-slow-queries",
+      "title": "Slowest Endpoints & SQL Traces",
+      "columns": [
+        {
+          "key": "endpoint",
+          "label": "Endpoint",
+          "align": "left",
+          "format": "mono"
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "align": "center",
+          "format": "badge"
+        },
+        {
+          "key": "p95_ms",
+          "label": "P95 (ms)",
+          "align": "right",
+          "format": "number"
+        },
+        {
+          "key": "rows",
+          "label": "Rows Scanned",
+          "align": "right",
+          "format": "number"
+        },
+        {
+          "key": "worker",
+          "label": "Worker",
+          "align": "left",
+          "format": "text"
+        }
+      ],
+      "rows": [
+        {
+          "endpoint": "POST /v1/auth/refresh",
+          "status": "200 OK",
+          "p95_ms": 184,
+          "rows": 14200,
+          "worker": "replica-02"
+        },
+        {
+          "endpoint": "GET /v1/sessions/feed",
+          "status": "200 OK",
+          "p95_ms": 112,
+          "rows": 8910,
+          "worker": "replica-01"
+        },
+        {
+          "endpoint": "POST /v1/billing/sync",
+          "status": "429 RATE",
+          "p95_ms": 96,
+          "rows": 540,
+          "worker": "primary-01"
+        },
+        {
+          "endpoint": "GET /v1/metrics/rollup",
+          "status": "200 OK",
+          "p95_ms": 58,
+          "rows": 3120,
+          "worker": "replica-02"
+        },
+        {
+          "endpoint": "DELETE /v1/tokens/old",
+          "status": "500 ERR",
+          "p95_ms": 241,
+          "rows": 48200,
+          "worker": "primary-01"
+        }
+      ],
+      "filterable": true,
+      "sortable": true
+    }
+  ],
+  "interactive": false
+}
